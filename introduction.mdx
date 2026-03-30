@@ -1,0 +1,176 @@
+---
+title: "Introduction"
+description: "Create Context Graph is a CLI scaffolding tool that generates complete, domain-specific AI agent applications backed by a Neo4j knowledge graph."
+---
+
+**Create Context Graph** is like `create-next-app`, but for AI agents with graph memory. Give it an industry domain and an agent framework, and it generates a complete full-stack application in under 5 minutes: a FastAPI backend with a configured AI agent, a Next.js frontend with streaming chat and interactive graph visualization, a Neo4j schema tailored to your domain, and realistic demo data ready to query.
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Get a running context graph app in under 5 minutes
+  </Card>
+  <Card title="Domain catalog" icon="grid" href="/reference/domain-catalog">
+    Browse all 22 built-in industry domains
+  </Card>
+  <Card title="Framework comparison" icon="sliders" href="/reference/framework-comparison">
+    Compare all 8 supported agent frameworks
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/reference/cli-options">
+    Every flag and option, with defaults and examples
+  </Card>
+</CardGroup>
+
+## Key features
+
+<CardGroup cols={2}>
+  <Card title="22 built-in domains" icon="building">
+    Healthcare, financial services, real estate, manufacturing, software engineering, wildlife management, and 16 more. Each ships with a complete ontology, agent tools, demo scenarios, and fixture data.
+  </Card>
+  <Card title="8 agent frameworks" icon="robot">
+    PydanticAI, Claude Agent SDK, OpenAI Agents SDK, LangGraph, CrewAI, Strands, Google ADK, and Anthropic Tools. Pick the framework you know, or try something new.
+  </Card>
+  <Card title="Streaming chat" icon="messages">
+    Responses stream token-by-token via Server-Sent Events. Tool calls appear as a live timeline with spinner indicators as each executes. The graph visualization updates incrementally after each tool completes.
+  </Card>
+  <Card title="Interactive graph visualization" icon="diagram-project">
+    An NVL-powered graph explorer with schema view, double-click to expand nodes, drag and zoom, node hover tooltips, and a property detail panel. Clicking any node surfaces an "Ask about this" button that sends a chat query directly.
+  </Card>
+  <Card title="Three-memory architecture" icon="brain">
+    Every generated agent uses short-term memory (conversation history), long-term memory (entity knowledge graph), and reasoning memory (decision traces with full provenance). Powered by [neo4j-agent-memory](https://github.com/neo4j-labs/agent-memory).
+  </Card>
+  <Card title="Custom domains" icon="wand-magic-sparkles">
+    Describe your domain in plain English and the LLM generates a complete ontology with entity types, relationships, agent tools, and demo scenarios. Or write your own YAML definition from scratch.
+  </Card>
+  <Card title="SaaS connectors" icon="plug">
+    Import real data from GitHub, Slack, Jira, Notion, Gmail, Google Calendar, or Salesforce to populate your graph instead of (or alongside) synthetic demo data.
+  </Card>
+  <Card title="Rich demo data" icon="database">
+    Each domain ships with LLM-generated fixture data: 80–90 entities, 25+ professional documents (discharge summaries, trade confirmations, lab reports), and 3–5 multi-step decision traces. Loaded via `make seed`.
+  </Card>
+</CardGroup>
+
+## What gets generated
+
+Running `create-context-graph` produces a complete project directory:
+
+```
+my-app/
+├── backend/
+│   └── app/
+│       ├── main.py                  # FastAPI application
+│       ├── agent.py                 # AI agent (framework-specific)
+│       ├── routes.py                # REST API endpoints
+│       ├── models.py                # Pydantic models from ontology
+│       ├── context_graph_client.py  # Neo4j CRUD + memory
+│       ├── gds_client.py            # Graph Data Science algorithms
+│       └── vector_client.py         # Vector search
+├── frontend/
+│   └── components/
+│       ├── ChatInterface.tsx        # Streaming chat with SSE
+│       ├── ContextGraphView.tsx     # Interactive NVL graph
+│       ├── DecisionTracePanel.tsx   # Reasoning trace viewer
+│       └── DocumentBrowser.tsx     # Document browser
+├── cypher/
+│   ├── schema.cypher               # Constraints and indexes
+│   └── gds_projections.cypher      # GDS algorithm config
+├── data/
+│   ├── ontology.yaml               # Domain ontology definition
+│   └── fixtures.json               # Pre-generated sample data
+├── .env                            # Neo4j + API key configuration
+├── docker-compose.yml              # Local Neo4j (Docker mode)
+├── Makefile                        # install, seed, start, reset, test
+└── README.md                       # Domain-specific documentation
+```
+
+The FastAPI backend exposes a `POST /chat/stream` endpoint for Server-Sent Events streaming and a `GET /expand` endpoint for graph neighbor queries. The Next.js frontend connects to these at runtime — no extra configuration needed.
+
+## Architecture overview
+
+The CLI reads a domain ontology YAML, merges it with a base POLE+O schema, and renders Jinja2 templates into a complete project. Only the agent implementation differs between frameworks — the FastAPI layer, Neo4j client, and frontend are identical across all 8 options.
+
+```mermaid
+graph TB
+    CLI["create-context-graph CLI"] --> |"domain YAML + framework"| Engine["Jinja2 Template Engine"]
+    Engine --> Backend["FastAPI Backend"]
+    Engine --> Frontend["Next.js + Chakra UI Frontend"]
+    Engine --> Data["Fixture Data + Cypher Schema"]
+
+    Backend --> Agent["AI Agent\n(8 frameworks)"]
+    Backend --> Client["Neo4j Client\n+ MemoryClient"]
+    Agent --> |"tool calls"| Client
+    Client --> |"Cypher queries"| Neo4j["Neo4j\nKnowledge Graph"]
+
+    Frontend --> Chat["Chat Interface\n(SSE streaming)"]
+    Frontend --> Graph["NVL Graph\nVisualization"]
+    Frontend --> Panels["Documents &\nDecision Traces"]
+
+    Chat --> |"POST /chat/stream"| Backend
+    Graph --> |"GET /expand"| Backend
+```
+
+## Supported domains
+
+22 industry domains, each with a purpose-built ontology, sample data, agent tools, and demo scenarios:
+
+| Domain | Key entities |
+|--------|-------------|
+| Financial Services | Account, Transaction, Decision, Policy |
+| Healthcare | Patient, Provider, Diagnosis, Treatment |
+| Retail & E-Commerce | Customer, Product, Order, Review |
+| Manufacturing | Machine, Part, WorkOrder, Supplier |
+| Scientific Research | Researcher, Paper, Dataset, Grant |
+| GenAI / LLM Ops | Model, Experiment, Prompt, Evaluation |
+| Agent Memory | Agent, Conversation, Memory, ToolCall |
+| Gaming | Player, Character, Quest, Guild |
+| Personal Knowledge | Note, Contact, Project, Topic |
+| Digital Twin | Asset, Sensor, Reading, Alert |
+| Product Management | Feature, Epic, UserPersona, Metric |
+| Real Estate | Property, Listing, Agent, Inspection |
+| Vacation & Hospitality | Resort, Booking, Guest, Activity |
+| Oil & Gas | Well, Reservoir, Equipment, Permit |
+| Data Journalism | Source, Story, Claim, Investigation |
+| Trip Planning | Destination, Hotel, Activity, Itinerary |
+| GIS & Cartography | Feature, Layer, Survey, Boundary |
+| Wildlife Management | Species, Sighting, Habitat, Camera |
+| Conservation | Site, Species, Program, Funding |
+| Golf & Sports Management | Course, Player, Round, Tournament |
+| Software Engineering | Repository, Issue, PR, Deployment |
+| Hospitality | Hotel, Room, Reservation, Service |
+
+<Tip>
+  Don't see your industry? Pass `--custom-domain "your description"` and the LLM generates a complete ontology from scratch.
+</Tip>
+
+## Supported agent frameworks
+
+| Framework | Streaming | Required API key |
+|-----------|-----------|-----------------|
+| PydanticAI | Full (token-by-token) | `ANTHROPIC_API_KEY` |
+| Claude Agent SDK | Full (token-by-token) | `ANTHROPIC_API_KEY` |
+| OpenAI Agents SDK | Full (token-by-token) | `OPENAI_API_KEY` |
+| LangGraph | Full (token-by-token) | `ANTHROPIC_API_KEY` |
+| CrewAI | Tool events + text at end | `ANTHROPIC_API_KEY` |
+| Strands | Tool events + text at end | `ANTHROPIC_API_KEY` |
+| Google ADK | Full (token-by-token) | `GOOGLE_API_KEY` |
+| Anthropic Tools | Full (token-by-token) | `ANTHROPIC_API_KEY` |
+
+<Note>
+  Conversation memory uses local `sentence-transformers` embeddings by default — no `OPENAI_API_KEY` required. If you set `OPENAI_API_KEY` in your `.env`, the generated app automatically upgrades to OpenAI `text-embedding-3-small`.
+</Note>
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="Quick start" icon="rocket" href="/quickstart">
+    Scaffold your first context graph app step by step
+  </Card>
+  <Card title="Why context graphs?" icon="lightbulb" href="/concepts/why-context-graphs">
+    How graph memory differs from RAG and why it matters
+  </Card>
+  <Card title="Neo4j setup options" icon="database" href="/guides/neo4j-setup">
+    Aura, Docker, or neo4j-local — pick the right option
+  </Card>
+  <Card title="Custom domains" icon="wand-magic-sparkles" href="/guides/custom-domains">
+    Generate a full ontology from a plain-English description
+  </Card>
+</CardGroup>

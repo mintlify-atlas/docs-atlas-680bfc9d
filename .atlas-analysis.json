@@ -1,0 +1,94 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Create Context Graph",
+  "projectDescription": "Interactive CLI scaffolding tool that generates complete, domain-specific AI agent applications backed by a Neo4j knowledge graph — like create-next-app but for graph-memory agents.",
+  "theme": "palm",
+  "primaryColor": "#41cc5d",
+  "lightColor": "#9ce8b4",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/neo4j-setup",
+              "guides/custom-domains",
+              "guides/saas-connectors",
+              "guides/switch-frameworks"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/why-context-graphs",
+              "concepts/three-memory-types",
+              "concepts/domain-ontologies"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "CLI & Configuration",
+            "pages": [
+              "reference/cli-options",
+              "reference/generated-project-structure"
+            ]
+          },
+          {
+            "group": "Domains & Frameworks",
+            "pages": [
+              "reference/domain-catalog",
+              "reference/framework-comparison",
+              "reference/ontology-yaml-schema"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "22 built-in industry domains with complete ontologies, agent tools, and pre-generated fixture data",
+    "8 agent framework templates: PydanticAI, Claude Agent SDK, OpenAI Agents SDK, LangGraph, CrewAI, Strands, Google ADK, and Anthropic Tools",
+    "Streaming chat via Server-Sent Events with real-time tool call visualization and incremental graph updates",
+    "Interactive NVL graph visualization with schema view, double-click expand, drag/zoom, and property panel",
+    "Three-layer memory architecture: short-term (conversation), long-term (knowledge graph), and reasoning (decision traces) via neo4j-agent-memory",
+    "Custom domain generation from natural language descriptions using LLM-powered ontology creation",
+    "SaaS data connectors for GitHub, Slack, Jira, Notion, Gmail, Google Calendar, and Salesforce",
+    "Full-stack generated project: FastAPI backend + Next.js + Chakra UI v3 frontend + Neo4j schema"
+  ],
+  "publicApiSurface": [
+    "create-context-graph [PROJECT_NAME] — main CLI entry point",
+    "--domain TEXT — select a built-in domain (e.g. healthcare, financial-services)",
+    "--framework TEXT — select agent framework (pydanticai, claude-agent-sdk, openai-agents, langgraph, crewai, strands, google-adk, anthropic-tools)",
+    "--demo-data — generate synthetic demo data for the domain",
+    "--demo — shortcut for --reset-database --demo-data --ingest",
+    "--custom-domain TEXT — generate a custom domain ontology from a natural language description",
+    "--connector TEXT — enable a SaaS connector (github, slack, jira, notion, gmail, gcal, salesforce)",
+    "--ingest — ingest generated data into Neo4j after scaffolding",
+    "--neo4j-uri TEXT — Neo4j connection URI",
+    "--neo4j-aura-env PATH — import credentials from a Neo4j Aura .env file",
+    "--neo4j-local — use @johnymontana/neo4j-local (no Docker required)",
+    "--anthropic-api-key TEXT — Anthropic API key for LLM generation",
+    "--openai-api-key TEXT — OpenAI API key for LLM generation",
+    "--google-api-key TEXT — Google/Gemini API key for google-adk framework",
+    "--dry-run — preview what would be generated without creating files",
+    "--list-domains — list all available domains and exit",
+    "--verbose — enable verbose debug output",
+    "--reset-database — clear all Neo4j data before ingesting",
+    "--output-dir PATH — custom output directory",
+    "--version — show version and exit"
+  ]
+}

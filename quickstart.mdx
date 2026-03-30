@@ -1,80 +1,270 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: "Quick start"
+description: "Scaffold a domain-specific AI agent application backed by Neo4j and get it running in under 5 minutes."
 ---
 
-## Get started in three steps
+<Steps>
 
-Get your documentation site running locally and make your first customization.
+<Step title="Check prerequisites">
 
-### Step 1: Set up your local environment
+You need the following before running the CLI:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Python 3.11+** — the CLI is a Python package. [`uv`](https://docs.astral.sh/uv/) is recommended for running it without a permanent install.
+- **Node.js 18+** — required for the generated Next.js frontend.
+- **Neo4j 5+** — see step 3 for your options (cloud, Docker, or local).
+- **An LLM API key** — most frameworks use Anthropic. Get one at [console.anthropic.com](https://console.anthropic.com).
 
-### Step 2: Deploy your changes
+<Info>
+  If you choose the OpenAI Agents SDK framework, you need `OPENAI_API_KEY`. For Google ADK (Gemini), you need `GOOGLE_API_KEY`.
+</Info>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+</Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Step title="Run the CLI">
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+No installation needed. Run directly with `uvx` (Python) or `npx` (Node.js):
 
-### Step 3: Go live
+<CodeGroup>
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+```bash Python (uvx)
+uvx create-context-graph
+```
+
+```bash Node.js (npx)
+npx create-context-graph
+```
+
+</CodeGroup>
+
+The interactive wizard guides you through selecting a domain, agent framework, and Neo4j connection. If you prefer to skip it, pass all required flags directly:
+
+```bash
+uvx create-context-graph my-app \
+  --domain healthcare \
+  --framework pydanticai \
+  --demo-data
+```
+
+<Tip>
+  Omit the project name and the CLI auto-generates one from your domain and framework (e.g., `healthcare-pydanticai-app`).
+</Tip>
+
+**Other non-interactive examples:**
+
+```bash
+# Custom domain from a plain-English description
+uvx create-context-graph my-app \
+  --custom-domain "veterinary clinic management" \
+  --framework pydanticai \
+  --anthropic-api-key $ANTHROPIC_API_KEY \
+  --demo-data
+
+# Import real data from SaaS services instead of demo data
+uvx create-context-graph my-app \
+  --domain personal-knowledge \
+  --framework pydanticai \
+  --connector github \
+  --connector slack
+
+# Scaffold, reset the database, and ingest data in one step
+uvx create-context-graph my-app \
+  --domain financial-services \
+  --framework langgraph \
+  --demo \
+  --neo4j-uri neo4j://localhost:7687
+```
+
+When the CLI finishes, you'll see a summary of what was generated and the exact commands to run next.
+
+</Step>
+
+<Step title="Set up Neo4j">
+
+The generated app connects to any Neo4j 5+ instance. Choose the option that fits your workflow:
+
+<Tabs>
+  <Tab title="Neo4j Aura (cloud)">
+    The easiest option. Neo4j Aura provides a free cloud-hosted instance with no local setup required.
+
+    1. Go to [console.neo4j.io](https://console.neo4j.io) and create a free instance.
+    2. Download the `.env` credentials file from the Aura console.
+    3. Either pass it at scaffold time:
+
+    ```bash
+    uvx create-context-graph my-app \
+      --domain healthcare \
+      --framework pydanticai \
+      --neo4j-aura-env path/to/Neo4j-credentials.env \
+      --demo-data
+    ```
+
+    Or copy the credentials into your project's `.env` file manually after scaffolding.
+
+    <Note>
+      No `make neo4j-start` or `make docker-up` needed — Aura is already running in the cloud.
+    </Note>
+  </Tab>
+  <Tab title="Docker">
+    If you have Docker installed, the generated project includes a `docker-compose.yml` that starts a local Neo4j instance.
+
+    ```bash
+    cd my-app
+    make docker-up
+    ```
+
+    This starts Neo4j on the default ports: `7687` (Bolt) and `7474` (Browser). The `.env` file is pre-configured to connect to it.
+
+    <Note>
+      Use `make docker-down` to stop the container. Data persists in a named Docker volume.
+    </Note>
+  </Tab>
+  <Tab title="neo4j-local">
+    `@johnymontana/neo4j-local` runs a lightweight Neo4j instance locally without Docker. It only requires Node.js.
+
+    Start it from within your generated project:
+
+    ```bash
+    cd my-app
+    make neo4j-start
+    ```
+
+    Or run it directly before scaffolding:
+
+    ```bash
+    npx @johnymontana/neo4j-local
+    ```
+
+    The default connection URI is `neo4j://localhost:7687` with username `neo4j` and password `password`.
+  </Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Configure the environment">
+
+The generated project includes a `.env.example` with all required variables. Copy it and fill in your credentials:
+
+```bash
+cd my-app
+cp .env.example .env
+```
+
+Then open `.env` and set your values:
+
+```bash
+# Neo4j connection
+NEO4J_URI=neo4j://localhost:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=password
+
+# LLM API key (use the key for your chosen framework)
+ANTHROPIC_API_KEY=sk-ant-...
+# OPENAI_API_KEY=sk-...       # Required for openai-agents
+# GOOGLE_API_KEY=AIza...      # Required for google-adk
+```
+
+<Tip>
+  If you passed `--neo4j-aura-env` during scaffolding, your `.env` already has the Aura connection details filled in.
+</Tip>
+
+</Step>
+
+<Step title="Install dependencies and seed data">
+
+Install the backend and frontend dependencies, then load the domain data into Neo4j:
+
+```bash
+cd my-app
+make install   # Installs backend (uv) + frontend (npm) dependencies
+make seed      # Seeds entities, relationships, documents, and decision traces
+```
+
+`make install` is equivalent to running:
+
+```bash
+# Backend
+cd backend && uv venv && uv pip install -e .
+
+# Frontend
+cd frontend && npm install
+```
+
+`make seed` loads all fixture data: entities and relationships, professional documents, and multi-step decision traces.
+
+<Note>
+  If you used `--demo` (instead of `--demo-data`) during scaffolding, data was already ingested into Neo4j at generation time. You can still run `make seed` to re-seed.
+</Note>
+
+</Step>
+
+<Step title="Start the app">
+
+Start the backend and frontend with a single command:
+
+```bash
+make start
+```
+
+This starts:
+- **Backend** (FastAPI) on port `8000`
+- **Frontend** (Next.js) on port `3000`
+
+Or start them separately in two terminals:
+
+```bash
+# Terminal 1 — backend
+cd backend && make dev
+
+# Terminal 2 — frontend
+cd frontend && npm run dev
+```
+
+</Step>
+
+<Step title="Explore your app">
+
+Once both services are running, open these URLs:
+
+<CardGroup cols={2}>
+  <Card title="Chat interface" icon="messages" href="http://localhost:3000">
+    **http://localhost:3000** — Chat with your AI agent and explore the knowledge graph. Try asking about entities in your domain, or double-click a node in the graph to expand its neighbors.
+  </Card>
+  <Card title="Backend API docs" icon="code" href="http://localhost:8000/docs">
+    **http://localhost:8000/docs** — FastAPI auto-generated interactive API documentation. Useful for testing endpoints directly.
+  </Card>
+  <Card title="Neo4j Browser" icon="database" href="http://localhost:7474">
+    **http://localhost:7474** — Query the graph directly with Cypher. Try `MATCH (n) RETURN n LIMIT 25` to see the seeded data.
+  </Card>
+  <Card title="Health check" icon="heart-pulse" href="http://localhost:8000/health">
+    **http://localhost:8000/health** — Confirms the backend and Neo4j connection are healthy.
+  </Card>
+</CardGroup>
+
+**Things to try in the chat interface:**
+
+- Ask a domain-specific question: *"Show me all patients with a diabetes diagnosis"* or *"What are the highest-risk accounts?"*
+- Watch the tool call timeline on the right as the agent executes Cypher queries in real time
+- Click any node in the graph to see its properties, then click **Ask about [entity]** to query the agent directly
+- Open the **Documents** panel to browse the seeded professional documents
+- Open the **Decision Traces** panel to see the pre-generated multi-step reasoning examples
+
+</Step>
+
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Neo4j setup options" icon="database" href="/guides/neo4j-setup">
+    Detailed guide to Aura, Docker, and neo4j-local setup
+  </Card>
+  <Card title="Custom domains" icon="wand-magic-sparkles" href="/guides/custom-domains">
+    Generate a full ontology from a plain-English description
+  </Card>
+  <Card title="SaaS connectors" icon="plug" href="/guides/saas-connectors">
+    Import real data from GitHub, Slack, Jira, Notion, and more
+  </Card>
+  <Card title="CLI reference" icon="terminal" href="/reference/cli-options">
+    Every flag and option, with defaults and examples
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

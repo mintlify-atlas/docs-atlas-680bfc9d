@@ -1,0 +1,212 @@
+---
+title: "SaaS connectors"
+description: "Import data from GitHub, Notion, Jira, Slack, Gmail, Google Calendar, and Salesforce into your Neo4j knowledge graph."
+---
+
+Create Context Graph can pull data from seven SaaS services and map it into your Neo4j knowledge graph. Connectors run at scaffold time to populate initial data, and are also generated into your project so you can re-import at any time.
+
+## Available connectors
+
+<CardGroup cols={2}>
+  <Card title="GitHub" icon="github">
+    Repositories, issues, pull requests, commits, users, and code reviews. Auth: personal access token.
+  </Card>
+  <Card title="Notion" icon="book-open">
+    Pages, databases, blocks, users, and comments. Auth: internal integration token.
+  </Card>
+  <Card title="Jira" icon="trello">
+    Projects, issues, sprints, users, comments, and worklogs. Auth: API token + Atlassian email.
+  </Card>
+  <Card title="Slack" icon="slack">
+    Channels, messages, threads, users, and reactions. Auth: bot OAuth token.
+  </Card>
+  <Card title="Gmail" icon="mail">
+    Emails, threads, contacts, labels, and attachment metadata (last 30 days). Auth: Google Workspace CLI or OAuth 2.0.
+  </Card>
+  <Card title="Google Calendar" icon="calendar">
+    Events, attendees, calendars, and recurring series (last 90 days). Auth: Google Workspace CLI or OAuth 2.0.
+  </Card>
+  <Card title="Salesforce" icon="cloud">
+    Accounts, contacts, opportunities, leads, cases, and activities. Auth: username/password.
+  </Card>
+</CardGroup>
+
+## Selecting connectors
+
+### Interactive wizard
+
+Run the CLI and select connectors at the data source step:
+
+```bash
+uvx create-context-graph my-app
+```
+
+1. Select **"Connect to SaaS services"** when prompted for your data source.
+2. Pick one or more connectors from the checklist.
+3. Enter the required credentials for each selected connector.
+
+The scaffolded project will include connector configuration in `.env` and an import pipeline in `backend/scripts/`.
+
+### CLI flags
+
+Pass one `--connector` flag per service to skip the wizard:
+
+```bash
+uvx create-context-graph my-app \
+  --domain software-engineering \
+  --framework pydanticai \
+  --connector github \
+  --connector slack
+```
+
+You can combine `--connector` with any domain, framework, or Neo4j flags. Each connector will prompt for its credentials unless they are already set as environment variables.
+
+## Re-importing data
+
+After scaffolding, the generated project includes Makefile targets for data import:
+
+```bash
+# Import data from all configured connectors
+make import
+
+# Import data and seed the graph with demo scenarios
+make import-and-seed
+```
+
+These targets read credentials from the `.env` file in the project root.
+
+## Connector setup
+
+### GitHub
+
+<Steps>
+  <Step title="Generate a personal access token">
+    Go to **Settings > Developer settings > Personal access tokens > Tokens (classic)**.
+
+    Generate a token with read access to the repository you want to import (the `repo` scope covers public and private repos).
+  </Step>
+  <Step title="Run with --connector github">
+    ```bash
+    uvx create-context-graph my-app \
+      --domain software-engineering \
+      --framework pydanticai \
+      --connector github \
+      --demo-data
+    ```
+
+    The wizard will prompt you for:
+    - **GitHub personal access token** — your `ghp_...` token
+    - **Repository** — in `owner/repo` format, e.g. `neo4j-labs/create-context-graph`
+  </Step>
+</Steps>
+
+### Notion
+
+<Steps>
+  <Step title="Create an internal integration">
+    Go to [notion.so/my-integrations](https://www.notion.so/my-integrations) and create an internal integration. Copy the **Internal Integration Secret**.
+  </Step>
+  <Step title="Share content with your integration">
+    Open the pages or databases you want to import, click **Share**, and add your integration.
+  </Step>
+  <Step title="Set the environment variable">
+    ```env
+    NOTION_TOKEN=secret_xxxxxxxxxxxxxxxxxxxx
+    ```
+  </Step>
+</Steps>
+
+### Jira
+
+<Steps>
+  <Step title="Create an API token">
+    Go to [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens) and create an API token.
+  </Step>
+  <Step title="Run with --connector jira">
+    ```bash
+    uvx create-context-graph my-app \
+      --domain software-engineering \
+      --framework pydanticai \
+      --connector jira
+    ```
+
+    The wizard will prompt you for:
+    - **Jira instance URL** — e.g. `https://your-org.atlassian.net`
+    - **Jira email** — your Atlassian account email
+    - **Jira API token** — the token you created above
+    - **Jira project key** — e.g. `PROJ`, `ENG`, `BACKEND`
+  </Step>
+</Steps>
+
+### Slack
+
+<Steps>
+  <Step title="Create a Slack app">
+    Go to [api.slack.com/apps](https://api.slack.com/apps) and create a new app.
+  </Step>
+  <Step title="Add bot token scopes">
+    Under **OAuth & Permissions**, add these bot token scopes: `channels:history`, `channels:read`, `users:read`.
+  </Step>
+  <Step title="Install and copy the token">
+    Install the app to your workspace and copy the **Bot User OAuth Token** (`xoxb-...`).
+  </Step>
+  <Step title="Run with --connector slack">
+    ```bash
+    uvx create-context-graph my-app \
+      --domain personal-knowledge \
+      --framework pydanticai \
+      --connector slack
+    ```
+
+    The wizard will prompt you for:
+    - **Slack Bot OAuth token** — your `xoxb-...` token
+    - **Channel names to import** — comma-separated (e.g. `general,engineering`) or `all` for all public channels
+  </Step>
+</Steps>
+
+### Gmail and Google Calendar
+
+Gmail and Google Calendar share the same Google Cloud project credentials. Configuring one makes the other available with no extra setup.
+
+<Steps>
+  <Step title="Set up a Google Cloud project">
+    Create a project in [Google Cloud Console](https://console.cloud.google.com/). Enable the Gmail API and/or Google Calendar API under **APIs & Services > Library**.
+  </Step>
+  <Step title="Create OAuth 2.0 credentials">
+    Under **APIs & Services > Credentials**, create an OAuth 2.0 Client ID of type **Desktop app**. Download the JSON credentials file.
+  </Step>
+  <Step title="Set the environment variable">
+    ```env
+    GOOGLE_CREDENTIALS_FILE=/path/to/credentials.json
+    ```
+  </Step>
+  <Step title="Google Workspace CLI (optional)">
+    The connectors prefer the `gws` CLI if it is installed. The wizard checks for `gws` automatically and offers to install it (`pip install gws`). If you skip the install, provide the service account JSON key file instead.
+  </Step>
+</Steps>
+
+<Note>
+  Both Gmail and Google Calendar connectors prefer the **Google Workspace CLI (gws)** for OAuth flows. If `gws` is not found, the connectors fall back to Python OAuth 2.0 automatically.
+</Note>
+
+### Salesforce
+
+<Steps>
+  <Step title="Gather your credentials">
+    You need your Salesforce **username**, **password**, and **security token**. To reset your security token, go to **Settings > Personal > Reset My Security Token** in Salesforce.
+  </Step>
+  <Step title="Run with --connector salesforce">
+    ```bash
+    uvx create-context-graph my-app \
+      --domain financial-services \
+      --framework pydanticai \
+      --connector salesforce
+    ```
+
+    The wizard will prompt you for:
+    - **Salesforce username** — your login email
+    - **Salesforce password** — your Salesforce password
+    - **Salesforce security token** — from Settings > Personal > Reset My Security Token
+    - **Salesforce domain** — `login` for production, `test` for sandbox
+  </Step>
+</Steps>
